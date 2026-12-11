@@ -115,18 +115,21 @@ dv7-nexus/
 ## ⚙️ Configuração de Ambiente
 
 ### Variáveis de Ambiente Backend (.env):
+
+Copie `backend/.env.example` para `backend/.env` e preencha os valores. Nenhuma credencial é versionada.
+
 ```
-DATABASE_URL="mysql://dv7_user:dV7_Nexus2025@localhost:3306/dv7_nexus"
+DATABASE_URL="mysql://dv7_user:${DB_PASSWORD}@localhost:3306/dv7_nexus"
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=dv7_user
-DB_PASSWORD=dV7_Nexus2025
+DB_PASSWORD=<defina no backend/.env — nunca versionar>
 DB_NAME=dv7_nexus
 REDIS_URL=redis://localhost:6379
 NODE_ENV=development
 PORT=3000
 FRONTEND_URL=http://localhost:5173
-SECRET_KEY=dv7_nexus_secret_key_2025
+SECRET_KEY=<gere com: openssl rand -hex 32>
 ```
 
 ### Variáveis de Ambiente Frontend (.env):
