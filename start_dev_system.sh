@@ -63,7 +63,7 @@ DB_PROVIDER="sqlite"
 NODE_ENV=development
 PORT=3000
 FRONTEND_URL=http://localhost:5173
-SECRET_KEY=dv7_nexus_secret_key_2025
+SECRET_KEY=${SECRET_KEY:-$(openssl rand -hex 32)}
 REDIS_URL=redis://localhost:6379
 EOL
     export DB_PROVIDER=sqlite
