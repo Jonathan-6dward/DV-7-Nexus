@@ -18,7 +18,7 @@ import { AppService } from './app.service';
         return {
           type: 'postgres',
           host: process.env.DB_HOST || 'localhost',
-          port: parseInt(process.env.DB_PORT, 10) || 5432,
+          port: parseInt(process.env.DB_PORT ?? '5432', 10) || 5432,
           username: process.env.DB_USERNAME || 'dv7_user',
           password,
           database: process.env.DB_NAME || 'dv7_nexus',
