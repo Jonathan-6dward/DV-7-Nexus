@@ -1,0 +1,8 @@
+# test-only credential, never used
+# Historical findings (commits 7c0bab8c, 6ae444aa): local dev DB_PASSWORD/SECRET_KEY,
+# removed from HEAD in fix/remove-test-credentials. History intentionally not rewritten.
+6ae444aa79a57cc572d16356cf4d7d22c4e3c4a6:start_dev_system_sqlite.sh:generic-api-key:60
+7c0bab8c74818d0da4a600a75d404c85f13b91b4:start_dev_system.sh:generic-api-key:59
+7c0bab8c74818d0da4a600a75d404c85f13b91b4:start_dev_system.sh:generic-api-key:65
+7c0bab8c74818d0da4a600a75d404c85f13b91b4:DOCUMENTACAO.md:generic-api-key:123
+7c0bab8c74818d0da4a600a75d404c85f13b91b4:DOCUMENTACAO.md:generic-api-key:129
