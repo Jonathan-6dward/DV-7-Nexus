@@ -46,7 +46,7 @@ services:
     environment:
       POSTGRES_DB: dv7_nexus
       POSTGRES_USER: dv7_user
-      POSTGRES_PASSWORD: dv7_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD em docker/.env (ver docker/.env.example)}
     ports:
       - "5432:5432"
     volumes:
