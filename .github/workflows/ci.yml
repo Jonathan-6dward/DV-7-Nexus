@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install dependencies (no lifecycle scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: tsc --noEmit (ratchet against baseline)
+        # The backend has pre-existing type errors. This job fails if the count
+        # goes UP. Lower .ci/tsc-error-baseline.txt whenever errors are fixed.
+        run: |
+          baseline=$(cat ../.ci/tsc-error-baseline.txt)
+          npx tsc --noEmit > tsc.log 2>&1 || true
+          count=$(grep -c "error TS" tsc.log || true)
+          echo "tsc errors: $count (baseline: $baseline)"
+          if [ "$count" -gt "$baseline" ]; then
+            cat tsc.log
+            echo "::error::Type errors increased from $baseline to $count"
+            exit 1
+          fi
+          if [ "$count" -lt "$baseline" ]; then
+            echo "::notice::Type errors dropped to $count — update .ci/tsc-error-baseline.txt"
+          fi
+
+  compose-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compose must refuse to start without POSTGRES_PASSWORD
+        working-directory: docker
+        run: |
+          cp .env.example .env
+          if docker compose config -q 2>err.txt; then
+            echo "::error::compose accepted an empty POSTGRES_PASSWORD"; exit 1
+          fi
+          cat err.txt
+      - name: Compose config is valid with .env.example filled in
+        working-directory: docker
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci-placeholder-not-a-secret/' .env
+          docker compose config -q
+          echo "docker compose config: OK"
